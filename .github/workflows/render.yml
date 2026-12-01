@@ -54,7 +54,7 @@ jobs:
       - name: Render
         env:
           COMPOSITION: ${{ inputs.composition }}
-        run: npx remotion render src/index.ts "$COMPOSITION" out/video.mp4 --concurrency=4 --codec=h264 --crf=22 --gl=swangle
+        run: npx remotion render src/index.ts "$COMPOSITION" out/video.mp4 --concurrency=2 --codec=h264 --crf=22 --gl=swangle
 
       - uses: actions/upload-artifact@v4
         with:
