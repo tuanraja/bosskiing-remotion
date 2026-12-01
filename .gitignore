@@ -1,6 +1,7 @@
 node_modules/
 out/
 out-test/
+out-fast/
 .env*
 *.log
 .cache/
@@ -8,6 +9,6 @@ out-test/
 __pycache__/
 *.pyc
 render-gh.sh
-public/assets/*-test-base.mp4
-public/assets/*-test-fg.webm
-public/assets/*-test-fg.mov
+public/assets/*-base.mp4
+public/assets/*-fg.mov
+public/assets/*-fg.webm

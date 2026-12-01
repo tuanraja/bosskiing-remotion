@@ -5,12 +5,12 @@ Generates:
   1. A CFR 30fps trimmed base clip (H.264 MP4)
   2. A frame-synced foreground video with alpha channel (ProRes 4444 .mov or VP9 .webm)
 
-Supports optional --matte-scale (e.g. 0.6667 for 720x1280) to speed up CPU matting
-and alpha decoding ~2.5-3x while keeping crisp portrait quality.
+Auto-detects Remotion's bundled ffmpeg binary so GitHub Actions does not need apt-get.
 """
 
 import argparse
 import os
+import shutil
 import subprocess
 import time
 import urllib.request
@@ -26,6 +26,18 @@ MODEL_URL = (
 )
 
 
+def resolve_ffmpeg(explicit: str | None) -> str:
+    if explicit and Path(explicit).is_file():
+        return explicit
+    bundled = Path("node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg")
+    if bundled.is_file():
+        return str(bundled)
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    raise FileNotFoundError("ffmpeg not found in Remotion bundle or PATH")
+
+
 def ensure_model(model_path: Path) -> Path:
     model_path.parent.mkdir(parents=True, exist_ok=True)
     if not model_path.exists() or model_path.stat().st_size < 10_000_000:
@@ -35,16 +47,27 @@ def ensure_model(model_path: Path) -> Path:
     return model_path
 
 
-def make_base_clip(input_path: Path, base_path: Path, start: float, duration: float, fps: int) -> None:
+def make_base_clip(
+    ffmpeg_bin: str,
+    input_path: Path,
+    base_path: Path,
+    start: float,
+    duration: float,
+    fps: int,
+    width: int,
+    height: int,
+) -> None:
     base_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "ffmpeg", "-y", "-v", "error",
-        "-ss", str(start),
-        "-t", str(duration),
+    cmd = [ffmpeg_bin, "-y", "-v", "error"]
+    if start > 0:
+        cmd += ["-ss", str(start)]
+    if duration > 0:
+        cmd += ["-t", str(duration)]
+    cmd += [
         "-i", str(input_path),
         "-an",
         "-r", str(fps),
-        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+        "-vf", f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p",
         str(base_path),
@@ -54,6 +77,7 @@ def make_base_clip(input_path: Path, base_path: Path, start: float, duration: fl
 
 
 def run_matting(
+    ffmpeg_bin: str,
     base_path: Path,
     fg_path: Path,
     model_path: Path,
@@ -67,7 +91,6 @@ def run_matting(
 
     src_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     src_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    # Round to even dimensions
     out_w = max(2, int(round(src_w * matte_scale / 2.0)) * 2)
     out_h = max(2, int(round(src_h * matte_scale / 2.0)) * 2)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -101,7 +124,7 @@ def run_matting(
         ]
 
     ffmpeg_cmd = [
-        "ffmpeg", "-y", "-v", "error",
+        ffmpeg_bin, "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgba",
         "-s", f"{out_w}x{out_h}", "-r", str(fps),
         "-i", "-",
@@ -169,18 +192,25 @@ def main() -> None:
     parser.add_argument("--output-base", required=True, help="CFR trimmed base MP4")
     parser.add_argument("--output-fg", required=True, help="Alpha foreground video (.mov or .webm)")
     parser.add_argument("--start", type=float, default=0.0)
-    parser.add_argument("--duration", type=float, default=8.5)
+    parser.add_argument("--duration", type=float, default=0.0, help="0 = full clip")
     parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--downsample", type=float, default=0.25)
-    parser.add_argument("--matte-scale", type=float, default=1.0)
+    parser.add_argument("--width", type=int, default=1080)
+    parser.add_argument("--height", type=int, default=1920)
+    parser.add_argument("--downsample", type=float, default=0.375)
+    parser.add_argument("--matte-scale", type=float, default=0.6667)
+    parser.add_argument("--ffmpeg", default=None, help="Explicit ffmpeg binary path")
     parser.add_argument("--model-cache", default=".cache/rvm_mobilenetv3_fp32.onnx")
     args = parser.parse_args()
 
+    ffmpeg_bin = resolve_ffmpeg(args.ffmpeg)
     model_path = ensure_model(Path(args.model_cache))
     base_path = Path(args.output_base)
     fg_path = Path(args.output_fg)
-    make_base_clip(Path(args.input), base_path, args.start, args.duration, args.fps)
-    run_matting(base_path, fg_path, model_path, args.fps, args.downsample, args.matte_scale)
+    make_base_clip(
+        ffmpeg_bin, Path(args.input), base_path,
+        args.start, args.duration, args.fps, args.width, args.height,
+    )
+    run_matting(ffmpeg_bin, base_path, fg_path, model_path, args.fps, args.downsample, args.matte_scale)
 
 
 if __name__ == "__main__":
