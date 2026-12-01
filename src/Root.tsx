@@ -8,6 +8,13 @@ import {
   TEST_WIDTH,
   TestMaskingMotionBlur,
 } from './compositions/TestMaskingMotionBlur';
+import {
+  FAST_FPS,
+  FAST_HEIGHT,
+  FAST_TOTAL_FRAMES,
+  FAST_WIDTH,
+  TestMaskingMotionBlurFast,
+} from './compositions/TestMaskingMotionBlurFast';
 import {FPS, HEIGHT, TOTAL_FRAMES, WIDTH} from './data/timeline';
 
 export const RemotionRoot: React.FC = () => {
@@ -31,6 +38,14 @@ export const RemotionRoot: React.FC = () => {
         fps={TEST_FPS}
         width={TEST_WIDTH}
         height={TEST_HEIGHT}
+      />
+      <Composition
+        id="TestMaskingMotionBlurFast"
+        component={TestMaskingMotionBlurFast}
+        durationInFrames={FAST_TOTAL_FRAMES}
+        fps={FAST_FPS}
+        width={FAST_WIDTH}
+        height={FAST_HEIGHT}
       />
     </>
   );
