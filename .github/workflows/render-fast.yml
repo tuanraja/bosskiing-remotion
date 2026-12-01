@@ -40,6 +40,11 @@ on:
         required: false
         default: "assets/matte-fg.mov"
         type: string
+      matte_segments:
+        description: "Opsional: JSON array segmen masking [{start,duration,base,fg}]"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -107,14 +112,10 @@ jobs:
           MATTE_DURATION: ${{ inputs.matte_duration }}
           MATTE_BASE_OUT: ${{ inputs.matte_base_out }}
           MATTE_FG_OUT: ${{ inputs.matte_fg_out }}
+          MATTE_SEGMENTS: ${{ inputs.matte_segments }}
         run: |
           python3 -m pip install --quiet -r scripts/requirements-matte.txt
-          python3 scripts/matte-cpu.py \
-            --input "public/$MATTE_INPUT" \
-            --output-base "public/$MATTE_BASE_OUT" \
-            --output-fg "public/$MATTE_FG_OUT" \
-            --start "$MATTE_START" --duration "$MATTE_DURATION" \
-            --fps 30 --matte-scale 0.6667 --downsample 0.375
+          python3 scripts/matte-batch.py matte
 
       - name: Render full audio track once and bundle prepared assets
         env:
@@ -122,13 +123,12 @@ jobs:
           MATTE_INPUT: ${{ inputs.matte_input }}
           MATTE_BASE_OUT: ${{ inputs.matte_base_out }}
           MATTE_FG_OUT: ${{ inputs.matte_fg_out }}
+          MATTE_SEGMENTS: ${{ inputs.matte_segments }}
         run: |
           mkdir -p out/prep/public
           npx remotion render src/index.ts "$COMPOSITION" out/prep/audio.m4a --codec=aac
           if [ -n "$MATTE_INPUT" ]; then
-            mkdir -p "out/prep/public/$(dirname "$MATTE_BASE_OUT")" "out/prep/public/$(dirname "$MATTE_FG_OUT")"
-            cp "public/$MATTE_BASE_OUT" "out/prep/public/$MATTE_BASE_OUT"
-            cp "public/$MATTE_FG_OUT" "out/prep/public/$MATTE_FG_OUT"
+            python3 scripts/matte-batch.py stage
           fi
 
       - uses: actions/upload-artifact@v4
