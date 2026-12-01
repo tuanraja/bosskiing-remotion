@@ -1,0 +1,36 @@
+name: Remotion render
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "ID komposisi Remotion"
+        required: true
+        default: "BosskiingAyahitooStyle"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: remotion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Render
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+        run: npx remotion render src/index.ts "$COMPOSITION" out/video.mp4 --concurrency=2 --codec=h264 --crf=23 --image-format=jpeg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-video
+          path: out/video.mp4
+          if-no-files-found: error
+          retention-days: 7
