@@ -29,13 +29,20 @@ MODEL_URL = (
 def resolve_ffmpeg(explicit: str | None) -> str:
     if explicit and Path(explicit).is_file():
         return explicit
-    bundled = Path("node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg")
-    if bundled.is_file():
-        return str(bundled)
+    # Prefer full ffmpeg (system or imageio-ffmpeg) because Remotion's bundled
+    # ffmpeg omits the rawvideo demuxer needed to pipe RGBA matte frames.
     found = shutil.which("ffmpeg")
     if found:
         return found
-    raise FileNotFoundError("ffmpeg not found in Remotion bundle or PATH")
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        pass
+    bundled = Path("node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg")
+    if bundled.is_file():
+        return str(bundled)
+    raise FileNotFoundError("ffmpeg not found in PATH, imageio-ffmpeg, or Remotion bundle")
 
 
 def ensure_model(model_path: Path) -> Path:
