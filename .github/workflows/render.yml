@@ -43,6 +43,7 @@ jobs:
       - name: Run CPU subject matting (RVM)
         if: ${{ inputs.composition == 'TestMaskingMotionBlur' }}
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           python3 -m pip install --quiet -r scripts/requirements-matte.txt
           python3 scripts/matte-cpu.py \
             --input public/assets/49351.mp4 \
