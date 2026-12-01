@@ -24,10 +24,37 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx remotion browser ensure
+
+      - name: Setup Python for CPU video matting
+        if: ${{ inputs.composition == 'TestMaskingMotionBlur' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scripts/requirements-matte.txt
+
+      - name: Cache RVM ONNX model
+        if: ${{ inputs.composition == 'TestMaskingMotionBlur' }}
+        uses: actions/cache@v4
+        with:
+          path: .cache/rvm_mobilenetv3_fp32.onnx
+          key: rvm-mobilenetv3-fp32-v1
+
+      - name: Run CPU subject matting (RVM)
+        if: ${{ inputs.composition == 'TestMaskingMotionBlur' }}
+        run: |
+          python3 -m pip install --quiet -r scripts/requirements-matte.txt
+          python3 scripts/matte-cpu.py \
+            --input public/assets/49351.mp4 \
+            --output-base public/assets/49351-test-base.mp4 \
+            --output-fg public/assets/49351-test-fg.webm \
+            --start 0 --duration 8.5 --fps 30 --downsample 0.25
+
       - name: Render
         env:
           COMPOSITION: ${{ inputs.composition }}
-        run: npx remotion render src/index.ts "$COMPOSITION" out/video.mp4 --concurrency=2 --codec=h264 --crf=23 --image-format=jpeg
+        run: npx remotion render src/index.ts "$COMPOSITION" out/video.mp4 --concurrency=2 --codec=h264 --crf=22 --gl=swangle
+
       - uses: actions/upload-artifact@v4
         with:
           name: remotion-video

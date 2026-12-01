@@ -1,20 +1,37 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {BosskiingAyahitooComposition, MainProps} from './Composition';
+import {BosskiingAyahitooComposition} from './Composition';
+import {
+  TEST_FPS,
+  TEST_HEIGHT,
+  TEST_TOTAL_FRAMES,
+  TEST_WIDTH,
+  TestMaskingMotionBlur,
+} from './compositions/TestMaskingMotionBlur';
 import {FPS, HEIGHT, TOTAL_FRAMES, WIDTH} from './data/timeline';
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Composition
-      id="BosskiingAyahitooStyle"
-      component={BosskiingAyahitooComposition}
-      durationInFrames={TOTAL_FRAMES}
-      fps={FPS}
-      width={WIDTH}
-      height={HEIGHT}
-      defaultProps={{
-        useTalkingHeadPlaceholder: false,
-      }}
-    />
+    <>
+      <Composition
+        id="BosskiingAyahitooStyle"
+        component={BosskiingAyahitooComposition}
+        durationInFrames={TOTAL_FRAMES}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+        defaultProps={{
+          useTalkingHeadPlaceholder: false,
+        }}
+      />
+      <Composition
+        id="TestMaskingMotionBlur"
+        component={TestMaskingMotionBlur}
+        durationInFrames={TEST_TOTAL_FRAMES}
+        fps={TEST_FPS}
+        width={TEST_WIDTH}
+        height={TEST_HEIGHT}
+      />
+    </>
   );
 };
