@@ -9,3 +9,4 @@ __pycache__/
 render-gh.sh
 public/assets/*-test-base.mp4
 public/assets/*-test-fg.webm
+public/assets/*-test-fg.mov

@@ -69,14 +69,27 @@ def run_matting(base_path: Path, fg_path: Path, model_path: Path, fps: int, down
     ds_ratio = np.array([downsample], dtype=np.float32)
 
     fg_path.parent.mkdir(parents=True, exist_ok=True)
+    if fg_path.suffix.lower() == ".mov":
+        encode_args = [
+            "-c:v", "prores_ks",
+            "-profile:v", "4444",
+            "-pix_fmt", "yuva444p10le",
+            "-qscale:v", "11",
+        ]
+    else:
+        encode_args = [
+            "-c:v", "libvpx-vp9",
+            "-pix_fmt", "yuva420p",
+            "-b:v", "5M", "-deadline", "good", "-cpu-used", "4",
+            "-auto-alt-ref", "0",
+        ]
+
     ffmpeg_cmd = [
         "ffmpeg", "-y", "-v", "error",
         "-f", "rawvideo", "-pix_fmt", "rgba",
         "-s", f"{width}x{height}", "-r", str(fps),
         "-i", "-",
-        "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
-        "-b:v", "5M", "-deadline", "good", "-cpu-used", "4",
-        "-auto-alt-ref", "0",
+        *encode_args,
         str(fg_path),
     ]
     proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE)

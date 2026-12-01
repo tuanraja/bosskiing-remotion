@@ -47,7 +47,7 @@ const COLORS = {
 
 const ASSETS = {
   baseVideo: 'assets/49351-test-base.mp4',
-  fgMaskVideo: 'assets/49351-test-fg.webm',
+  fgMaskVideo: 'assets/49351-test-fg.mov',
   audio: 'assets/49351-audio.m4a',
 };
 
@@ -283,11 +283,13 @@ const Scene1MaskingBehindHead: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: '#0A0F1C'}}>
       {/* LAYER 1 (BACK): Original talking head video */}
-      <OffthreadVideo
-        src={staticFile(ASSETS.baseVideo)}
-        muted
-        style={{width: '100%', height: '100%', objectFit: 'cover'}}
-      />
+      <AbsoluteFill>
+        <OffthreadVideo
+          src={staticFile(ASSETS.baseVideo)}
+          muted
+          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+        />
+      </AbsoluteFill>
 
       {/* Subtle moody dark gradient behind subject layers so neon blue pops */}
       <AbsoluteFill
@@ -299,37 +301,39 @@ const Scene1MaskingBehindHead: React.FC = () => {
 
       {/* LAYER 2 (MIDDLE — BEHIND SUBJECT!): Giant Text + Motion-Blurred Pop-out Cards */}
       <AbsoluteFill>
-        {/* Positioned right across beanie/top of head (y ~ 430-600px) so head overlaps in front */}
+        {/* Positioned right across beanie/top of head (y ~ 420-590px) so head overlaps in front */}
         <FocusPullKeyword
           keyword="MASKING"
-          delay={6}
+          delay={4}
           fontSize={164}
           dark
           style={{
             position: 'absolute',
-            top: 455,
+            top: 425,
             left: 0,
             right: 0,
           }}
         />
 
-        {/* Fast popping dark video cards with genuine shutter-angle motion blur */}
-        <CameraMotionBlur shutterAngle={210} samples={10}>
+        {/* Fast popping dark video cards with genuine shutter-angle motion blur during active motion */}
+        <CameraMotionBlur shutterAngle={frame < 54 ? 200 : 0} samples={6}>
           <AbsoluteFill>
-            <VideoThumbCard targetX={75} targetY={610} rotate={-11} delay={16} />
-            <VideoThumbCard targetX={430} targetY={565} rotate={0} delay={20} />
-            <VideoThumbCard targetX={785} targetY={615} rotate={11} delay={24} />
+            <VideoThumbCard targetX={75} targetY={515} rotate={-11} delay={14} />
+            <VideoThumbCard targetX={430} targetY={455} rotate={0} delay={18} />
+            <VideoThumbCard targetX={785} targetY={520} rotate={11} delay={22} />
           </AbsoluteFill>
         </CameraMotionBlur>
       </AbsoluteFill>
 
       {/* LAYER 3 (FRONT): Transparent Foreground Subject Cutout (Beanie, Head, Shoulders, Hands) */}
-      <OffthreadVideo
-        src={staticFile(ASSETS.fgMaskVideo)}
-        transparent
-        muted
-        style={{width: '100%', height: '100%', objectFit: 'cover'}}
-      />
+      <AbsoluteFill>
+        <OffthreadVideo
+          src={staticFile(ASSETS.fgMaskVideo)}
+          transparent
+          muted
+          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+        />
+      </AbsoluteFill>
 
       {/* LAYER 4 (TOP UI — IN FRONT OF SUBJECT): Depth contrast caption & status pill */}
       <div
@@ -466,8 +470,8 @@ const Scene2MotionBlurCard: React.FC = () => {
         style={{position: 'absolute', top: 310, left: 60, right: 60}}
       />
 
-      {/* Animated Glassmorphic UI Card & Cursor wrapped in CameraMotionBlur */}
-      <CameraMotionBlur shutterAngle={240} samples={12}>
+      {/* Animated Glassmorphic UI Card & Cursor wrapped in CameraMotionBlur (gated to active motion) */}
+      <CameraMotionBlur shutterAngle={frame < 56 ? 210 : 0} samples={6}>
         <AbsoluteFill>
           <div
             style={{
@@ -554,14 +558,14 @@ const Scene2MotionBlurCard: React.FC = () => {
 
 // SCENE 3: Talking Head + 8 Pills Bursting Out Behind Head + Interactive Button
 const PILL_CLOUD = [
-  {label: 'Fondasi', x: 70, y: 540, blue: true, delay: 4},
-  {label: 'Warna', x: 320, y: 460, blue: false, delay: 7},
-  {label: 'Caption', x: 580, y: 470, blue: false, delay: 10},
-  {label: 'Elemen', x: 810, y: 550, blue: true, delay: 13},
-  {label: 'Gerak', x: 55, y: 740, blue: false, delay: 16},
-  {label: 'Motion', x: 815, y: 745, blue: false, delay: 19},
-  {label: 'Ritme', x: 110, y: 920, blue: true, delay: 22},
-  {label: 'Kamera', x: 760, y: 930, blue: true, delay: 25},
+  {label: 'Fondasi', x: 85, y: 560, blue: true, delay: 4},
+  {label: 'Warna', x: 280, y: 485, blue: false, delay: 7},
+  {label: 'Caption', x: 565, y: 490, blue: false, delay: 10},
+  {label: 'Elemen', x: 780, y: 565, blue: true, delay: 13},
+  {label: 'Gerak', x: 65, y: 745, blue: false, delay: 16},
+  {label: 'Motion', x: 795, y: 745, blue: false, delay: 19},
+  {label: 'Ritme', x: 115, y: 925, blue: true, delay: 22},
+  {label: 'Kamera', x: 745, y: 930, blue: true, delay: 25},
 ];
 
 const Scene3PillCloudMasking: React.FC = () => {
@@ -588,12 +592,14 @@ const Scene3PillCloudMasking: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: '#0A0F1C'}}>
       {/* LAYER 1 (BACK): Continuing talking head video */}
-      <OffthreadVideo
-        src={staticFile(ASSETS.baseVideo)}
-        startFrom={110}
-        muted
-        style={{width: '100%', height: '100%', objectFit: 'cover'}}
-      />
+      <AbsoluteFill>
+        <OffthreadVideo
+          src={staticFile(ASSETS.baseVideo)}
+          startFrom={110}
+          muted
+          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+        />
+      </AbsoluteFill>
 
       <AbsoluteFill
         style={{
@@ -603,60 +609,64 @@ const Scene3PillCloudMasking: React.FC = () => {
       />
 
       {/* LAYER 2 (BEHIND SUBJECT!): 8 Pills bursting outward from behind head with motion blur */}
-      <CameraMotionBlur shutterAngle={220} samples={10}>
-        <AbsoluteFill>
-          {PILL_CLOUD.map((pill) => {
-            const p = spring({
-              frame: frame - pill.delay,
-              fps,
-              config: {damping: 12, stiffness: 165, mass: 0.75},
-            });
-            const x = interpolate(p, [0, 1], [460, pill.x]);
-            const y = interpolate(p, [0, 1], [760, pill.y]);
-            const scale = interpolate(p, [0, 1], [0.25, 1]);
-            const opacity = interpolate(frame - pill.delay, [0, 4], [0, 1], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-            });
-            const floatY = Math.sin((frame + pill.delay * 4) * 0.09) * 6;
+      <AbsoluteFill>
+        <CameraMotionBlur shutterAngle={frame < 50 ? 200 : 0} samples={6}>
+          <AbsoluteFill>
+            {PILL_CLOUD.map((pill) => {
+              const p = spring({
+                frame: frame - pill.delay,
+                fps,
+                config: {damping: 12, stiffness: 165, mass: 0.75},
+              });
+              const x = interpolate(p, [0, 1], [460, pill.x]);
+              const y = interpolate(p, [0, 1], [760, pill.y]);
+              const scale = interpolate(p, [0, 1], [0.25, 1]);
+              const opacity = interpolate(frame - pill.delay, [0, 4], [0, 1], {
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+              });
+              const floatY = Math.sin((frame + pill.delay * 4) * 0.09) * 6;
 
-            return (
-              <div
-                key={pill.label}
-                style={{
-                  position: 'absolute',
-                  left: x,
-                  top: y + floatY,
-                  padding: '16px 32px',
-                  borderRadius: 18,
-                  backgroundColor: pill.blue ? COLORS.blue : '#FFFFFF',
-                  color: pill.blue ? '#FFFFFF' : COLORS.textDark,
-                  fontFamily,
-                  fontSize: 32,
-                  fontWeight: 700,
-                  boxShadow: pill.blue
-                    ? '0 14px 32px rgba(37, 99, 235, 0.5)'
-                    : '0 14px 32px rgba(2, 6, 23, 0.35)',
-                  transform: `scale(${scale})`,
-                  opacity,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {pill.label}
-              </div>
-            );
-          })}
-        </AbsoluteFill>
-      </CameraMotionBlur>
+              return (
+                <div
+                  key={pill.label}
+                  style={{
+                    position: 'absolute',
+                    left: x,
+                    top: y + floatY,
+                    padding: '16px 32px',
+                    borderRadius: 18,
+                    backgroundColor: pill.blue ? COLORS.blue : '#FFFFFF',
+                    color: pill.blue ? '#FFFFFF' : COLORS.textDark,
+                    fontFamily,
+                    fontSize: 32,
+                    fontWeight: 700,
+                    boxShadow: pill.blue
+                      ? '0 14px 32px rgba(37, 99, 235, 0.5)'
+                      : '0 14px 32px rgba(2, 6, 23, 0.35)',
+                    transform: `scale(${scale})`,
+                    opacity,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {pill.label}
+                </div>
+              );
+            })}
+          </AbsoluteFill>
+        </CameraMotionBlur>
+      </AbsoluteFill>
 
       {/* LAYER 3 (FRONT): Transparent Foreground Subject Cutout (exact startFrom=110 sync!) */}
-      <OffthreadVideo
-        src={staticFile(ASSETS.fgMaskVideo)}
-        startFrom={110}
-        transparent
-        muted
-        style={{width: '100%', height: '100%', objectFit: 'cover'}}
-      />
+      <AbsoluteFill>
+        <OffthreadVideo
+          src={staticFile(ASSETS.fgMaskVideo)}
+          startFrom={110}
+          transparent
+          muted
+          style={{width: '100%', height: '100%', objectFit: 'cover'}}
+        />
+      </AbsoluteFill>
 
       {/* LAYER 4 (IN FRONT OF SUBJECT, BOTTOM): Kinetic Keyword + Interactive Button */}
       <FocusPullKeyword
