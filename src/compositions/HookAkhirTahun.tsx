@@ -108,7 +108,7 @@ export const HookAkhirTahun: React.FC = () => {
                 delay={8}
                 exitFrame={BEAT2 - 6}
                 fontSize={124}
-                top={232}
+                top={300}
               />
 
               {/* Beat 2: AKHIR TAHUN + 100 JUTA */}
@@ -118,7 +118,7 @@ export const HookAkhirTahun: React.FC = () => {
                 fontFamily={fontFamily}
                 delay={BEAT2}
                 fontSize={128}
-                top={232}
+                top={300}
               />
 
               {/* Owner's proof cards, floating and tilted, kept inside the safezone */}
